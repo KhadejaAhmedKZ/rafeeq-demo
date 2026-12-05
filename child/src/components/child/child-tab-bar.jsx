@@ -15,17 +15,20 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/ui';
 import { useLanguage } from '@/lib/language';
+import { useWide } from '@/lib/use-wide';
 import { colors, radii, spacing } from '@/theme';
 
 export function ChildTabBar({ children, style, ...props }) {
   const insets = useSafeAreaInsets();
   const { isRtl } = useLanguage();
+  const wide = useWide();
   return (
     <View
       {...props}
       style={[
         styles.bar,
         { paddingBottom: Math.max(insets.bottom, spacing.md), flexDirection: isRtl ? 'row-reverse' : 'row' },
+        wide && styles.barWide,
         style,
       ]}>
       {children}
@@ -84,6 +87,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xs,
     justifyContent: 'space-around',
     alignItems: 'flex-end',
+  },
+  // Laptop: a floating, centered bar instead of a full-width strip.
+  barWide: {
+    alignSelf: 'center',
+    width: '100%',
+    maxWidth: 720,
+    marginBottom: spacing.lg,
+    borderRadius: radii.xl,
+    boxShadow: '0 18px 40px -22px rgba(43, 45, 110, 0.45)',
   },
   tab: { flex: 1, alignItems: 'center', gap: 2, minHeight: 56 },
   iconWrap: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: radii.md },

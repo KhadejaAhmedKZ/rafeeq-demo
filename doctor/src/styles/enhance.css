@@ -1,0 +1,475 @@
+/*
+ * Visual refresh for the clinician dashboard. Loaded after global.css and only
+ * overrides it: same palette, same markup. Uses logical properties so Arabic
+ * and Urdu mirror correctly.
+ */
+:root {
+  --night-2: #3e3478;
+  --radius: 16px;
+  --shadow: 0 1px 2px rgba(43, 45, 110, 0.05), 0 10px 28px -16px rgba(43, 45, 110, 0.22);
+  --shadow-hover: 0 2px 4px rgba(43, 45, 110, 0.06), 0 16px 36px -18px rgba(43, 45, 110, 0.32);
+  --border: #e7e1ef;
+  --line: #f0ecf5;
+  --focus: 0 0 0 3px #fff, 0 0 0 5px rgba(91, 75, 154, 0.55);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+body {
+  font-size: 15px;
+  line-height: 1.55;
+  background:
+    radial-gradient(1200px 520px at 100% -10%, rgba(201, 184, 240, 0.28), transparent 60%),
+    radial-gradient(900px 420px at -10% 110%, rgba(184, 224, 210, 0.22), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+::selection {
+  background: var(--lavender);
+  color: var(--night);
+}
+
+/* ------------------------------------------------------------ sidebar */
+
+.sidebar {
+  width: 248px;
+  padding: 22px 14px 18px;
+  background: linear-gradient(180deg, var(--night) 0%, var(--night-2) 100%);
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.06);
+}
+
+[dir="rtl"] .sidebar {
+  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.06);
+}
+
+.brand {
+  padding: 2px 8px 22px;
+}
+
+.brand-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.45);
+}
+
+.brand b {
+  font-size: 18px;
+  letter-spacing: -0.2px;
+}
+
+.nav-link {
+  position: relative;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  color: #dcd8f4;
+  transition: background-color 180ms var(--ease), color 180ms var(--ease);
+}
+
+.nav-link:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.nav-link.active {
+  background: rgba(201, 184, 240, 0.2);
+  color: #fff;
+  font-weight: 600;
+}
+
+.nav-link.active::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -14px;
+  top: 10px;
+  bottom: 10px;
+  width: 4px;
+  border-start-end-radius: 4px;
+  border-end-end-radius: 4px;
+  background: var(--star);
+}
+
+[dir="rtl"] .nav-link.active::before {
+  border-radius: 4px 0 0 4px;
+}
+
+.nav-badge {
+  min-width: 22px;
+  text-align: center;
+  padding: 2px 7px;
+}
+
+.sidebar-user {
+  padding: 14px 8px 0;
+}
+
+.sign-out {
+  min-width: 40px;
+  min-height: 40px;
+  display: grid;
+  place-items: center;
+}
+
+/* ------------------------------------------------------------ page frame */
+
+.content {
+  width: 100%;
+  max-width: 1360px;
+  margin-inline: auto;
+  padding: 26px 36px 40px;
+  gap: 20px;
+}
+
+.page-title {
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: -0.4px;
+  color: var(--night);
+}
+
+.page-intro {
+  font-size: 15px;
+  margin-top: 6px;
+}
+
+.crumbs {
+  font-size: 14px;
+}
+
+/* ------------------------------------------------------------ surfaces */
+
+.card {
+  border-color: var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.card-head {
+  padding: 18px 22px 10px;
+}
+
+.card-head h2 {
+  font-size: 16.5px;
+  letter-spacing: -0.1px;
+  color: var(--night);
+}
+
+.card-body {
+  padding: 6px 22px 20px;
+}
+
+/* ------------------------------------------------------------ controls */
+
+.btn {
+  min-height: 40px;
+  padding: 9px 16px;
+  border-radius: 12px;
+  font-size: 14px;
+  transition:
+    background-color 160ms var(--ease),
+    border-color 160ms var(--ease),
+    box-shadow 160ms var(--ease),
+    transform 160ms var(--ease);
+}
+
+.btn:hover {
+  border-color: var(--lavender);
+  background: var(--lavender-soft);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn.primary {
+  background: linear-gradient(180deg, #6656a8 0%, var(--primary) 100%);
+  border-color: var(--primary-dark);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.18) inset, 0 6px 14px -8px rgba(62, 52, 120, 0.7);
+}
+
+.btn.primary:hover {
+  background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
+}
+
+.btn.small {
+  min-height: 34px;
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+.pill {
+  padding: 4px 10px;
+  font-size: 12.5px;
+}
+
+.input,
+.select,
+.textarea {
+  min-height: 44px;
+  border-radius: 12px !important;
+  border-color: var(--border) !important;
+  background: #fff;
+  transition: border-color 160ms var(--ease), box-shadow 160ms var(--ease);
+}
+
+.input:hover,
+.select:hover,
+.textarea:hover {
+  border-color: var(--lavender) !important;
+}
+
+.input:focus,
+.select:focus,
+.textarea:focus {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 4px rgba(91, 75, 154, 0.16);
+  outline: none;
+}
+
+.field label {
+  font-weight: 600;
+  color: var(--night);
+}
+
+.segmented {
+  border-radius: 12px;
+}
+
+.segmented button {
+  min-height: 34px;
+  border-radius: 10px;
+  transition: background-color 160ms var(--ease), color 160ms var(--ease);
+}
+
+.tabs {
+  gap: 4px;
+}
+
+.tab {
+  min-height: 44px;
+  transition: color 160ms var(--ease), border-color 160ms var(--ease);
+}
+
+/* ------------------------------------------------------------ tables */
+
+table.data th {
+  background: #faf8fd;
+  padding: 12px 22px;
+  font-size: 12px;
+}
+
+table.data td {
+  padding: 15px 22px;
+  transition: background-color 140ms var(--ease);
+}
+
+table.data tr.clickable:hover td {
+  background: #f7f3fd;
+}
+
+table.data tr.clickable td:first-child {
+  position: relative;
+}
+
+table.data tr.clickable:hover td:first-child::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--primary);
+}
+
+.cell-person b {
+  color: var(--night);
+}
+
+.avatar {
+  width: 40px;
+  height: 40px;
+  box-shadow: inset 0 0 0 1px rgba(91, 75, 154, 0.08);
+}
+
+/* ------------------------------------------------------------ stats */
+
+.stat-grid {
+  gap: 16px;
+}
+
+.stat {
+  position: relative;
+  padding: 18px 20px 16px;
+  overflow: hidden;
+}
+
+.stat::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: -28px;
+  top: -28px;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(201, 184, 240, 0.35), transparent 70%);
+  pointer-events: none;
+}
+
+.stat .value {
+  font-size: 32px;
+  color: var(--night);
+}
+
+/* ------------------------------------------------------------ sign-in */
+
+.auth-page {
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+}
+
+.auth-side {
+  position: relative;
+  overflow: hidden;
+  padding: 44px 52px;
+  background:
+    linear-gradient(180deg, rgba(43, 45, 110, 0.97) 0%, rgba(43, 45, 110, 0.82) 32%, rgba(43, 45, 110, 0.15) 62%, rgba(19, 19, 136, 0) 80%),
+    url("/sign-in-hero.webp") center bottom / cover no-repeat,
+    #131388;
+  justify-content: flex-start;
+  gap: 40px;
+}
+
+.auth-side > small {
+  margin-top: auto;
+  position: relative;
+  align-self: flex-start;
+  color: #fff !important;
+  background: rgba(43, 45, 110, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  padding: 6px 14px;
+  backdrop-filter: blur(6px);
+}
+
+.auth-side h1 {
+  font-size: 36px;
+  line-height: 1.2;
+  letter-spacing: -0.6px;
+  max-width: 460px;
+}
+
+.auth-side p {
+  color: #dcd8f4;
+  font-size: 16px;
+  line-height: 1.6;
+  max-width: 440px;
+  margin-top: 14px;
+}
+
+.auth-main {
+  padding: 24px 56px;
+}
+
+.auth-form {
+  max-width: 420px;
+  padding: 36px 34px 30px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  box-shadow: 0 2px 4px rgba(43, 45, 110, 0.04), 0 28px 60px -28px rgba(43, 45, 110, 0.35);
+  gap: 18px;
+}
+
+.auth-form h2 {
+  font-size: 26px;
+  letter-spacing: -0.4px;
+  color: var(--night);
+}
+
+.auth-form .btn.primary {
+  min-height: 48px;
+  justify-content: center;
+  font-size: 15px;
+}
+
+.demo-box {
+  border-radius: 14px;
+  padding: 14px 16px;
+  border: 1px dashed rgba(91, 75, 154, 0.3);
+}
+
+/* ------------------------------------------------------------ messages */
+
+.bubble {
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(43, 45, 110, 0.05);
+}
+
+.conv {
+  transition: background-color 140ms var(--ease);
+}
+
+/* ------------------------------------------------------------ responsive */
+
+@media (max-width: 860px) {
+  .sidebar {
+    width: auto;
+    padding: 10px 12px;
+  }
+
+  .brand {
+    padding: 0;
+    padding-inline-end: 8px;
+  }
+
+  .nav-link.active::before {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .auth-page {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-side {
+    min-height: 340px;
+    padding: 28px 24px;
+    background-position: center 70%;
+  }
+
+  .auth-side h1 {
+    font-size: 26px;
+  }
+
+  .auth-main {
+    padding: 20px 16px 32px;
+  }
+
+  .auth-form {
+    padding: 26px 20px 22px;
+  }
+
+  .content {
+    padding: 18px 16px 32px;
+  }
+
+  .page-title {
+    font-size: 23px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
+}

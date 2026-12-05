@@ -7,8 +7,11 @@
  * When the team has final character artwork, replace the drawing here and
  * every screen updates.
  */
+import { useEffect, useState } from 'react';
+import { Animated, Easing } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
+import { useReducedMotion } from '@/lib/use-reduced-motion';
 import { colors } from '@/theme';
 
 function starPoints(cx, cy, outer, inner) {
@@ -23,7 +26,43 @@ function starPoints(cx, cy, outer, inner) {
 
 const STAR = starPoints(50, 54, 44, 21);
 
-export function StarBuddy({ size = 96, mood = 'happy', color = colors.star, accessibilityLabel = 'Rafeeq' }) {
+/** A slow, gentle float and sway (about 3.6 s per cycle). Off for "calm" and for reduced motion. */
+function useFloat(active) {
+  const [t] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    if (!active) {
+      t.setValue(0);
+      return undefined;
+    }
+    const ease = Easing.inOut(Easing.sin);
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(t, { toValue: 1, duration: 1800, easing: ease, useNativeDriver: true }),
+        Animated.timing(t, { toValue: 0, duration: 1800, easing: ease, useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [active, t]);
+  return {
+    transform: [
+      { translateY: t.interpolate({ inputRange: [0, 1], outputRange: [0, -6] }) },
+      { rotate: t.interpolate({ inputRange: [0, 1], outputRange: ['-3deg', '3deg'] }) },
+    ],
+  };
+}
+
+export function StarBuddy({ size = 96, mood = 'happy', color = colors.star, accessibilityLabel = 'Rafeeq', float = true }) {
+  const reduced = useReducedMotion();
+  const motion = useFloat(float && mood !== 'calm' && !reduced);
+  return (
+    <Animated.View style={motion}>
+      <StarDrawing size={size} mood={mood} color={color} accessibilityLabel={accessibilityLabel} />
+    </Animated.View>
+  );
+}
+
+function StarDrawing({ size, mood, color, accessibilityLabel }) {
   const face = colors.primaryDark;
   return (
     <Svg width={size} height={size} viewBox="0 0 100 100" accessibilityLabel={accessibilityLabel} role="img">
