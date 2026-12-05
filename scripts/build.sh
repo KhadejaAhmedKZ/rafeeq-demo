@@ -4,6 +4,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT=docs
+# Ask Rafeeq server (deployed from render.yaml). Override with EXPO_PUBLIC_RAFEEQ_RAG_URL=... if it moves.
+export EXPO_PUBLIC_RAFEEQ_RAG_URL="${EXPO_PUBLIC_RAFEEQ_RAG_URL:-https://rafeeq-ask.onrender.com}"
 rm -rf "$OUT" && mkdir -p "$OUT"
 
 # Main app at the root: welcome / sign-in and the child screens. Grown-up sign-in opens caregiver/.

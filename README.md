@@ -29,12 +29,13 @@ the dashboard as the patient "Lina Saeed". Progress, messages and settings are s
 
 ```bash
 (cd caregiver && npm ci) && (cd child && npm install) && (cd doctor && npm install)
-EXPO_PUBLIC_RAFEEQ_RAG_URL=https://<your-rag-server> scripts/build.sh   # writes docs/
+scripts/build.sh                 # writes docs/
 node scripts/serve.mjs                                                 # http://localhost:4173/rafeeq-demo/
 ```
 
-Without `EXPO_PUBLIC_RAFEEQ_RAG_URL`, Ask Rafeeq answers its suggested questions with pre-written answers from
-the knowledge base (`caregiver/src/data/ask-samples.ts`). GitHub Pages serves `docs/`.
+Ask Rafeeq calls the server at `https://rafeeq-ask.onrender.com` (set another with `EXPO_PUBLIC_RAFEEQ_RAG_URL`).
+If it can't be reached, the suggested questions fall back to pre-written answers from the knowledge base
+(`caregiver/src/data/ask-samples.ts`). GitHub Pages serves `docs/`.
 
 ## Ask Rafeeq server
 
