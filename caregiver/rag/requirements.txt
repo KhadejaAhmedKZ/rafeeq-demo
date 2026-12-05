@@ -1,0 +1,5 @@
+# Only what answering questions needs (server.py -> qa.py -> rag_common.py).
+# Building or evaluating the knowledge base needs the full list in the knowledge_base folder.
+numpy
+google-genai
+python-dotenv

@@ -1,0 +1,735 @@
+// Rafeeq database schema (PostgreSQL / Supabase, Prisma 7)
+// Table and column names are mapped to snake_case to match the ERD.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ======================= ENUMS =======================
+
+enum Role {
+  child
+  caregiver
+  neurologist
+  admin
+}
+
+enum AccountStatus {
+  active
+  suspended
+  deactivated
+}
+
+enum ConsentType {
+  data_collection
+  microphone
+  monitoring
+}
+
+enum EventStatus {
+  suspected
+  confirmed
+  dismissed
+}
+
+enum NotificationType {
+  seizure_alert
+  aura_alert
+  video_review
+  safety_escalation
+  rag_forwarded
+  reminder
+  new_message
+}
+
+enum DeliveryChannel {
+  push
+  sms
+  voice
+}
+
+enum DeliveryStatus {
+  pending
+  sent
+  delivered
+  failed
+  acknowledged
+}
+
+enum GrowthTheme {
+  plant
+  car
+  dinosaur
+}
+
+enum InputMode {
+  text
+  voice
+}
+
+enum SafetyStatus {
+  safe
+  flagged
+  escalated
+}
+
+enum EscalationStatus {
+  open
+  in_review
+  resolved
+}
+
+enum VideoResult {
+  safe
+  flagged
+}
+
+enum ReviewStatus {
+  not_required
+  pending
+  approved
+  blocked
+}
+
+enum ModuleItemType {
+  video
+  text
+  scenario
+}
+
+enum TrainingStatus {
+  not_started
+  in_progress
+  completed
+}
+
+enum RagStatus {
+  answered
+  forwarded
+}
+
+// ======================= USERS & ACCESS =======================
+
+model User {
+  id                String        @id @default(uuid()) @map("user_id") @db.Uuid
+  role              Role
+  email             String?       @unique
+  phone             String?
+  passwordHash      String?       @map("password_hash")
+  pinHash           String?       @map("pin_hash")
+  mfaEnabled        Boolean       @default(false) @map("mfa_enabled")
+  mfaSecret         String?       @map("mfa_secret")
+  preferredLanguage String        @default("en") @map("preferred_language")
+  status            AccountStatus @default(active)
+  createdAt         DateTime      @default(now()) @map("created_at")
+  lastLoginAt       DateTime?     @map("last_login_at")
+
+  child              Child?
+  caregiver          Caregiver?
+  neurologist        Neurologist?
+  devices            Device[]
+  auditLogs          AuditLog[]
+  deliveries         NotificationDelivery[]
+  escalationsHandled SafetyEscalation[]
+  conversations      ConversationParticipant[]
+  messagesSent       Message[]
+
+  @@map("users")
+}
+
+model Child {
+  id             String   @id @default(uuid()) @map("child_id") @db.Uuid
+  userId         String   @unique @map("user_id") @db.Uuid
+  fullName       String   @map("full_name")
+  dateOfBirth    DateTime @map("date_of_birth") @db.Date
+  epilepsyType   String?  @map("epilepsy_type")
+  photosensitive Boolean  @default(false)
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  user               User                    @relation(fields: [userId], references: [id])
+  caregivers         ChildCaregiver[]
+  assignments        NeurologistAssignment[]
+  consents           Consent[]
+  monitoringSessions MonitoringSession[]
+  auraEvents         AuraEvent[]
+  notifications      Notification[]
+  medications        Medication[]
+  sleepLogs          SleepLog[]
+  diaryEntries       DiaryEntry[]
+  clinicalReports    ClinicalReport[]
+  growthProgress     GrowthProgress?
+  storyRequests      StoryRequest[]
+  videoChecks        VideoCheck[]
+  ragQuestions       RagQuestion[]
+  conversation       Conversation?
+
+  @@map("children")
+}
+
+model Caregiver {
+  id       String @id @default(uuid()) @map("caregiver_id") @db.Uuid
+  userId   String @unique @map("user_id") @db.Uuid
+  fullName String @map("full_name")
+
+  user             User                   @relation(fields: [userId], references: [id])
+  children         ChildCaregiver[]
+  consents         Consent[]
+  observations     CaregiverObservation[]
+  medicationLogs   MedicationLog[]
+  sleepLogs        SleepLog[]
+  diaryEntries     DiaryEntry[]
+  videoReviews     VideoCheck[]
+  trainingProgress TrainingProgress[]
+  ragQuestions     RagQuestion[]
+
+  @@map("caregivers")
+}
+
+model Neurologist {
+  id        String  @id @default(uuid()) @map("neurologist_id") @db.Uuid
+  userId    String  @unique @map("user_id") @db.Uuid
+  fullName  String  @map("full_name")
+  licenseNo String? @map("license_no")
+  facility  String?
+
+  user               User                    @relation(fields: [userId], references: [id])
+  assignments        NeurologistAssignment[]
+  prescriptions      Medication[]
+  clinicalReports    ClinicalReport[]
+  forwardedQuestions RagQuestion[]
+
+  @@map("neurologists")
+}
+
+model ChildCaregiver {
+  childId      String  @map("child_id") @db.Uuid
+  caregiverId  String  @map("caregiver_id") @db.Uuid
+  relationship String
+  isPrimary    Boolean @default(false) @map("is_primary")
+  alertOrder   Int     @default(1) @map("alert_order")
+
+  child     Child     @relation(fields: [childId], references: [id])
+  caregiver Caregiver @relation(fields: [caregiverId], references: [id])
+
+  @@id([childId, caregiverId])
+  @@map("child_caregivers")
+}
+
+model NeurologistAssignment {
+  childId       String   @map("child_id") @db.Uuid
+  neurologistId String   @map("neurologist_id") @db.Uuid
+  assignedAt    DateTime @default(now()) @map("assigned_at")
+  active        Boolean  @default(true)
+
+  child       Child       @relation(fields: [childId], references: [id])
+  neurologist Neurologist @relation(fields: [neurologistId], references: [id])
+
+  @@id([childId, neurologistId])
+  @@map("neurologist_assignments")
+}
+
+model Consent {
+  id          String      @id @default(uuid()) @map("consent_id") @db.Uuid
+  childId     String      @map("child_id") @db.Uuid
+  caregiverId String      @map("caregiver_id") @db.Uuid
+  consentType ConsentType @map("consent_type")
+  childAssent Boolean     @default(false) @map("child_assent")
+  version     String?
+  grantedAt   DateTime    @default(now()) @map("granted_at")
+  revokedAt   DateTime?   @map("revoked_at")
+
+  child     Child     @relation(fields: [childId], references: [id])
+  caregiver Caregiver @relation(fields: [caregiverId], references: [id])
+
+  @@index([childId])
+  @@map("consents")
+}
+
+model Device {
+  id        String    @id @default(uuid()) @map("device_id") @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  platform  String
+  pushToken String?   @map("push_token")
+  lastSeen  DateTime? @map("last_seen")
+
+  user               User                @relation(fields: [userId], references: [id])
+  monitoringSessions MonitoringSession[]
+
+  @@index([userId])
+  @@map("devices")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid()) @map("log_id") @db.Uuid
+  userId     String?  @map("user_id") @db.Uuid
+  action     String
+  entityType String   @map("entity_type")
+  entityId   String?  @map("entity_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([entityType, entityId])
+  @@index([userId, createdAt])
+  @@map("audit_logs")
+}
+
+// ======================= MONITORING, ALERTS & CLINICAL =======================
+
+model MonitoringSession {
+  id        String    @id @default(uuid()) @map("session_id") @db.Uuid
+  childId   String    @map("child_id") @db.Uuid
+  deviceId  String    @map("device_id") @db.Uuid
+  startedAt DateTime  @map("started_at")
+  endedAt   DateTime? @map("ended_at")
+
+  child  Child           @relation(fields: [childId], references: [id])
+  device Device          @relation(fields: [deviceId], references: [id])
+  events DetectedEvent[]
+
+  @@index([childId, startedAt])
+  @@map("monitoring_sessions")
+}
+
+model MlModel {
+  id         String   @id @default(uuid()) @map("model_id") @db.Uuid
+  name       String
+  version    String
+  deployedAt DateTime @default(now()) @map("deployed_at")
+
+  events DetectedEvent[]
+
+  @@unique([name, version])
+  @@map("ml_models")
+}
+
+model DetectedEvent {
+  id            String      @id @default(uuid()) @map("event_id") @db.Uuid
+  sessionId     String      @map("session_id") @db.Uuid
+  modelId       String      @map("model_id") @db.Uuid
+  startedAt     DateTime    @map("started_at")
+  durationSec   Int         @map("duration_sec")
+  confidence    Float
+  signalQuality String      @map("signal_quality")
+  status        EventStatus @default(suspected)
+  syncedAt      DateTime?   @map("synced_at")
+
+  session      MonitoringSession      @relation(fields: [sessionId], references: [id])
+  model        MlModel                @relation(fields: [modelId], references: [id])
+  vitals       EventVital[]
+  observations CaregiverObservation[]
+
+  @@index([sessionId, startedAt])
+  @@map("detected_events")
+}
+
+model EventVital {
+  id            String   @id @default(uuid()) @map("vital_id") @db.Uuid
+  eventId       String   @map("event_id") @db.Uuid
+  recordedAt    DateTime @map("recorded_at")
+  heartRate     Float?   @map("heart_rate")
+  hrv           Float?
+  breathingRate Float?   @map("breathing_rate")
+  movementScore Float?   @map("movement_score")
+
+  event DetectedEvent @relation(fields: [eventId], references: [id])
+
+  @@index([eventId, recordedAt])
+  @@map("event_vitals")
+}
+
+model CaregiverObservation {
+  id               String   @id @default(uuid()) @map("observation_id") @db.Uuid
+  eventId          String   @map("event_id") @db.Uuid
+  caregiverId      String   @map("caregiver_id") @db.Uuid
+  seizureConfirmed Boolean  @map("seizure_confirmed")
+  notes            String?
+  observedAt       DateTime @default(now()) @map("observed_at")
+
+  event     DetectedEvent @relation(fields: [eventId], references: [id])
+  caregiver Caregiver     @relation(fields: [caregiverId], references: [id])
+
+  @@index([eventId])
+  @@map("caregiver_observations")
+}
+
+model AuraEvent {
+  id                 String   @id @default(uuid()) @map("aura_id") @db.Uuid
+  childId            String   @map("child_id") @db.Uuid
+  feeling            String
+  comfortActivity    String?  @map("comfort_activity")
+  breathingCompleted Boolean  @default(false) @map("breathing_completed")
+  openedAt           DateTime @default(now()) @map("opened_at")
+
+  child Child @relation(fields: [childId], references: [id])
+
+  @@index([childId, openedAt])
+  @@map("aura_events")
+}
+
+model Notification {
+  id        String           @id @default(uuid()) @map("notification_id") @db.Uuid
+  childId   String           @map("child_id") @db.Uuid
+  type      NotificationType
+  sourceId  String?          @map("source_id") @db.Uuid
+  priority  String           @default("normal")
+  createdAt DateTime         @default(now()) @map("created_at")
+
+  child      Child                  @relation(fields: [childId], references: [id])
+  deliveries NotificationDelivery[]
+
+  @@index([childId, createdAt])
+  @@map("notifications")
+}
+
+model NotificationDelivery {
+  id              String          @id @default(uuid()) @map("delivery_id") @db.Uuid
+  notificationId  String          @map("notification_id") @db.Uuid
+  recipientUserId String          @map("recipient_user_id") @db.Uuid
+  channel         DeliveryChannel
+  attemptNo       Int             @default(1) @map("attempt_no")
+  status          DeliveryStatus  @default(pending)
+  sentAt          DateTime?       @map("sent_at")
+  acknowledgedAt  DateTime?       @map("acknowledged_at")
+
+  notification Notification @relation(fields: [notificationId], references: [id])
+  recipient    User         @relation(fields: [recipientUserId], references: [id])
+
+  @@index([notificationId])
+  @@map("notification_deliveries")
+}
+
+model Medication {
+  id             String  @id @default(uuid()) @map("medication_id") @db.Uuid
+  childId        String  @map("child_id") @db.Uuid
+  prescribedById String? @map("prescribed_by") @db.Uuid
+  name           String
+  dosage         String
+  schedule       String
+  active         Boolean @default(true)
+
+  child        Child           @relation(fields: [childId], references: [id])
+  prescribedBy Neurologist?    @relation(fields: [prescribedById], references: [id])
+  logs         MedicationLog[]
+
+  @@index([childId])
+  @@map("medications")
+}
+
+model MedicationLog {
+  id           String    @id @default(uuid()) @map("log_id") @db.Uuid
+  medicationId String    @map("medication_id") @db.Uuid
+  loggedById   String    @map("logged_by") @db.Uuid
+  logDate      DateTime  @map("log_date") @db.Date
+  taken        Boolean
+  takenAt      DateTime? @map("taken_at")
+
+  medication Medication @relation(fields: [medicationId], references: [id])
+  loggedBy   Caregiver  @relation(fields: [loggedById], references: [id])
+
+  @@index([medicationId, logDate])
+  @@map("medication_logs")
+}
+
+model SleepLog {
+  id         String   @id @default(uuid()) @map("log_id") @db.Uuid
+  childId    String   @map("child_id") @db.Uuid
+  loggedById String   @map("logged_by") @db.Uuid
+  logDate    DateTime @map("log_date") @db.Date
+  hours      Float
+  quality    String?
+
+  child    Child     @relation(fields: [childId], references: [id])
+  loggedBy Caregiver @relation(fields: [loggedById], references: [id])
+
+  @@unique([childId, logDate])
+  @@map("sleep_logs")
+}
+
+model DiaryEntry {
+  id          String   @id @default(uuid()) @map("entry_id") @db.Uuid
+  childId     String   @map("child_id") @db.Uuid
+  caregiverId String   @map("caregiver_id") @db.Uuid
+  entryType   String   @map("entry_type")
+  notes       String
+  occurredAt  DateTime @map("occurred_at")
+
+  child     Child     @relation(fields: [childId], references: [id])
+  caregiver Caregiver @relation(fields: [caregiverId], references: [id])
+
+  @@index([childId, occurredAt])
+  @@map("diary_entries")
+}
+
+model ClinicalReport {
+  id            String   @id @default(uuid()) @map("report_id") @db.Uuid
+  childId       String   @map("child_id") @db.Uuid
+  neurologistId String   @map("neurologist_id") @db.Uuid
+  periodStart   DateTime @map("period_start") @db.Date
+  periodEnd     DateTime @map("period_end") @db.Date
+  fileUrl       String   @map("file_url")
+  generatedAt   DateTime @default(now()) @map("generated_at")
+
+  child       Child       @relation(fields: [childId], references: [id])
+  neurologist Neurologist @relation(fields: [neurologistId], references: [id])
+
+  @@index([childId])
+  @@map("clinical_reports")
+}
+
+// ======================= CHILD FEATURES =======================
+
+model GrowthProgress {
+  childId        String      @id @map("child_id") @db.Uuid
+  theme          GrowthTheme @default(plant)
+  currentStage   Int         @default(0) @map("current_stage")
+  lastGrowthDate DateTime?   @map("last_growth_date") @db.Date
+
+  child Child @relation(fields: [childId], references: [id])
+
+  @@map("growth_progress")
+}
+
+model StoryRequest {
+  id             String       @id @default(uuid()) @map("request_id") @db.Uuid
+  childId        String       @map("child_id") @db.Uuid
+  inputMode      InputMode    @map("input_mode")
+  inputText      String       @map("input_text")
+  sentimentScore Float?       @map("sentiment_score")
+  safetyStatus   SafetyStatus @map("safety_status")
+  createdAt      DateTime     @default(now()) @map("created_at")
+
+  child      Child             @relation(fields: [childId], references: [id])
+  story      Story?
+  escalation SafetyEscalation?
+
+  @@index([childId, createdAt])
+  @@map("story_requests")
+}
+
+model Story {
+  id               String   @id @default(uuid()) @map("story_id") @db.Uuid
+  requestId        String   @unique @map("request_id") @db.Uuid
+  title            String
+  content          String
+  language         String
+  audioUrl         String?  @map("audio_url")
+  savedToBookshelf Boolean  @default(false) @map("saved_to_bookshelf")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  request StoryRequest @relation(fields: [requestId], references: [id])
+
+  @@map("stories")
+}
+
+model SafetyEscalation {
+  id          String           @id @default(uuid()) @map("escalation_id") @db.Uuid
+  requestId   String           @unique @map("request_id") @db.Uuid
+  category    String
+  status      EscalationStatus @default(open)
+  handledById String?          @map("handled_by") @db.Uuid
+  notes       String?
+  createdAt   DateTime         @default(now()) @map("created_at")
+  resolvedAt  DateTime?        @map("resolved_at")
+
+  request   StoryRequest @relation(fields: [requestId], references: [id])
+  handledBy User?        @relation(fields: [handledById], references: [id])
+
+  @@map("safety_escalations")
+}
+
+model VideoCheck {
+  id              String       @id @default(uuid()) @map("check_id") @db.Uuid
+  childId         String       @map("child_id") @db.Uuid
+  videoUrl        String       @map("video_url")
+  flashRate       Float?       @map("flash_rate")
+  luminanceChange Float?       @map("luminance_change")
+  areaRatio       Float?       @map("area_ratio")
+  result          VideoResult
+  reviewStatus    ReviewStatus @default(not_required) @map("review_status")
+  reviewedById    String?      @map("reviewed_by") @db.Uuid
+  reviewedAt      DateTime?    @map("reviewed_at")
+  checkedAt       DateTime     @default(now()) @map("checked_at")
+
+  child      Child      @relation(fields: [childId], references: [id])
+  reviewedBy Caregiver? @relation(fields: [reviewedById], references: [id])
+
+  @@index([childId, checkedAt])
+  @@map("video_checks")
+}
+
+// ======================= CAREGIVER TRAINING & RAG =======================
+
+model TrainingModule {
+  id             String    @id @default(uuid()) @map("module_id") @db.Uuid
+  title          String
+  language       String
+  version        String
+  lastReviewedAt DateTime? @map("last_reviewed_at") @db.Date
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  items     ModuleItem[]
+  questions QuizQuestion[]
+  progress  TrainingProgress[]
+
+  @@map("training_modules")
+}
+
+model ModuleItem {
+  id       String         @id @default(uuid()) @map("item_id") @db.Uuid
+  moduleId String         @map("module_id") @db.Uuid
+  itemType ModuleItemType @map("item_type")
+  title    String?
+  content  String
+  position Int
+
+  module TrainingModule @relation(fields: [moduleId], references: [id])
+
+  @@unique([moduleId, position])
+  @@map("module_items")
+}
+
+model QuizQuestion {
+  id           String @id @default(uuid()) @map("question_id") @db.Uuid
+  moduleId     String @map("module_id") @db.Uuid
+  questionText String @map("question_text")
+  position     Int
+
+  module  TrainingModule @relation(fields: [moduleId], references: [id])
+  options QuizOption[]
+
+  @@index([moduleId])
+  @@map("quiz_questions")
+}
+
+model QuizOption {
+  id         String  @id @default(uuid()) @map("option_id") @db.Uuid
+  questionId String  @map("question_id") @db.Uuid
+  optionText String  @map("option_text")
+  isCorrect  Boolean @default(false) @map("is_correct")
+
+  question QuizQuestion @relation(fields: [questionId], references: [id])
+
+  @@index([questionId])
+  @@map("quiz_options")
+}
+
+model TrainingProgress {
+  caregiverId String         @map("caregiver_id") @db.Uuid
+  moduleId    String         @map("module_id") @db.Uuid
+  status      TrainingStatus @default(not_started)
+  quizScore   Float?         @map("quiz_score")
+  completedAt DateTime?      @map("completed_at")
+
+  caregiver Caregiver      @relation(fields: [caregiverId], references: [id])
+  module    TrainingModule @relation(fields: [moduleId], references: [id])
+
+  @@id([caregiverId, moduleId])
+  @@map("training_progress")
+}
+
+model KnowledgeDocument {
+  id             String    @id @default(uuid()) @map("doc_id") @db.Uuid
+  title          String
+  source         String
+  version        String
+  lastReviewedAt DateTime? @map("last_reviewed_at") @db.Date
+
+  chunks DocumentChunk[]
+
+  @@map("knowledge_documents")
+}
+
+model DocumentChunk {
+  id         String                       @id @default(uuid()) @map("chunk_id") @db.Uuid
+  docId      String                       @map("doc_id") @db.Uuid
+  chunkIndex Int                          @map("chunk_index")
+  content    String
+  embedding  Unsupported("vector(1536)")?
+
+  document KnowledgeDocument @relation(fields: [docId], references: [id])
+  sources  RagAnswerSource[]
+
+  @@unique([docId, chunkIndex])
+  @@map("document_chunks")
+}
+
+model RagQuestion {
+  id               String    @id @default(uuid()) @map("question_id") @db.Uuid
+  caregiverId      String    @map("caregiver_id") @db.Uuid
+  childId          String?   @map("child_id") @db.Uuid
+  question         String
+  answer           String?
+  status           RagStatus @default(answered)
+  forwardedToId    String?   @map("forwarded_to") @db.Uuid
+  messageId        String?   @unique @map("message_id") @db.Uuid
+  createdAt        DateTime  @default(now()) @map("created_at")
+
+  caregiver   Caregiver         @relation(fields: [caregiverId], references: [id])
+  child       Child?            @relation(fields: [childId], references: [id])
+  forwardedTo Neurologist?      @relation(fields: [forwardedToId], references: [id])
+  message     Message?          @relation(fields: [messageId], references: [id])
+  sources     RagAnswerSource[]
+
+  @@index([caregiverId, createdAt])
+  @@map("rag_questions")
+}
+
+model RagAnswerSource {
+  questionId String @map("question_id") @db.Uuid
+  chunkId    String @map("chunk_id") @db.Uuid
+
+  question RagQuestion   @relation(fields: [questionId], references: [id])
+  chunk    DocumentChunk @relation(fields: [chunkId], references: [id])
+
+  @@id([questionId, chunkId])
+  @@map("rag_answer_sources")
+}
+
+// ======================= DOCTOR-CAREGIVER MESSAGING =======================
+
+model Conversation {
+  id        String   @id @default(uuid()) @map("conversation_id") @db.Uuid
+  childId   String   @unique @map("child_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+
+  child        Child                     @relation(fields: [childId], references: [id])
+  participants ConversationParticipant[]
+  messages     Message[]
+
+  @@map("conversations")
+}
+
+model ConversationParticipant {
+  conversationId String    @map("conversation_id") @db.Uuid
+  userId         String    @map("user_id") @db.Uuid
+  joinedAt       DateTime  @default(now()) @map("joined_at")
+  lastReadAt     DateTime? @map("last_read_at")
+
+  conversation Conversation @relation(fields: [conversationId], references: [id])
+  user         User         @relation(fields: [userId], references: [id])
+
+  @@id([conversationId, userId])
+  @@map("conversation_participants")
+}
+
+model Message {
+  id             String   @id @default(uuid()) @map("message_id") @db.Uuid
+  conversationId String   @map("conversation_id") @db.Uuid
+  senderUserId   String   @map("sender_user_id") @db.Uuid
+  body           String
+  attachmentUrl  String?  @map("attachment_url")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  conversation Conversation @relation(fields: [conversationId], references: [id])
+  sender       User         @relation(fields: [senderUserId], references: [id])
+  ragQuestion  RagQuestion?
+
+  @@index([conversationId, createdAt])
+  @@map("messages")
+}

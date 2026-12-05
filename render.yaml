@@ -1,0 +1,14 @@
+# Ask Rafeeq server (caregiver/rag) on Render: New > Blueprint > pick this repo.
+# Render asks for GEMINI_API_KEY when the service is created; it is stored on Render, never in this repo.
+services:
+  - type: web
+    name: rafeeq-ask
+    runtime: python
+    rootDir: caregiver/rag
+    buildCommand: pip install -r requirements.txt
+    startCommand: python server.py --port $PORT
+    healthCheckPath: /health
+    plan: free
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false

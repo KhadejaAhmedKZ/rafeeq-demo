@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Builds the three apps into docs/ for GitHub Pages (served at /rafeeq-demo/).
+# Optional: EXPO_PUBLIC_RAFEEQ_RAG_URL=https://... to connect Ask Rafeeq to a running RAG server.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+OUT=docs
+rm -rf "$OUT" && mkdir -p "$OUT"
+
+# Main app at the root: welcome / sign-in and the child screens. Grown-up sign-in opens caregiver/.
+(cd child && npx expo export --platform web --output-dir "../$OUT" --clear)
+(cd caregiver && npx expo export --platform web --output-dir "../$OUT/caregiver" --clear)
+(cd doctor && DEMO_BASE=/rafeeq-demo/doctor/ npx vite build --outDir "../$OUT/doctor" --emptyOutDir)
+
+python3 scripts/inject-redirect.py "$OUT/caregiver/index.html"
+python3 scripts/inject-redirect.py "$OUT/index.html"
+cp pages/404.html "$OUT/"
+touch "$OUT/.nojekyll"   # Expo puts its files in _expo/, which Jekyll would hide
+echo "Built $OUT/"

@@ -1,0 +1,12 @@
+node_modules/
+.expo/
+dist/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+caregiver/rag/__pycache__/
+caregiver/rag/qa_log.jsonl
+caregiver/rag/neurologist_queue.jsonl
+caregiver/rag/embed_cache.sqlite

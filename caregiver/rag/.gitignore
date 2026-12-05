@@ -1,0 +1,7 @@
+# secrets
+.env
+# created while the server runs
+qa_log.jsonl
+neurologist_queue.jsonl
+embed_cache.sqlite
+__pycache__/

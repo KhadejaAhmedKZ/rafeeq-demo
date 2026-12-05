@@ -1,0 +1,57 @@
+{
+  "expo": {
+    "name": "Rafeeq Caregiver",
+    "slug": "rafeeq-caregiver",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#F4E9DA",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#F4E9DA",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Allow Rafeeq to use the camera to record seizures for your care team.",
+          "microphonePermission": "Allow Rafeeq to record sound with seizure videos.",
+          "photosPermission": "Allow Rafeeq to attach seizure videos from your library."
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Allow Rafeeq to use the microphone so you can ask questions by voice.",
+          "speechRecognitionPermission": "Allow Rafeeq to turn your spoken questions into text."
+        }
+      ]
+    ],
+    "scheme": "rafeeq",
+    "experiments": {
+      "baseUrl": "/rafeeq-demo/caregiver"
+    }
+  }
+}
