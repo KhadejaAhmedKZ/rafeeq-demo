@@ -8,6 +8,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText, Card, Chip, Screen, StatusPill } from '@/components/ui';
 import { useLanguage } from '@/lib/language';
+import { useWide } from '@/lib/use-wide';
 import { useDemoNames } from '@/lib/use-child-name';
 import { colors, radii, spacing } from '@/theme';
 
@@ -24,6 +25,7 @@ export function MyWorldScreen() {
   const { t, isRtl } = useLanguage();
   const { caregiverName } = useDemoNames();
   const [theme, setTheme] = useState(mockWorld.theme);
+  const sceneHeight = useWide() ? 320 : 240;
   const row = isRtl ? 'row-reverse' : 'row';
   const days = t('world.days').split(',');
 
@@ -43,8 +45,8 @@ export function MyWorldScreen() {
         </AppText>
       </View>
 
-      <View style={styles.sceneCard}>
-        <WorldScene theme={theme} stage={mockWorld.stage} width="100%" height={220} />
+      <View style={[styles.sceneCard, { height: sceneHeight }]}>
+        <WorldScene theme={theme} stage={mockWorld.stage} width="100%" height={sceneHeight} />
         <View style={[styles.dayPill, isRtl ? { right: spacing.md } : { left: spacing.md }]}>
           <AppText variant="label" color={colors.primaryDark}>
             {t('world.day', { n: mockWorld.day })}
@@ -122,7 +124,12 @@ export function MyWorldScreen() {
 
 const styles = StyleSheet.create({
   header: { gap: 2 },
-  sceneCard: { borderRadius: radii.xl, overflow: 'hidden', height: 220, backgroundColor: colors.sky },
+  sceneCard: {
+    borderRadius: radii.xl,
+    overflow: 'hidden',
+    backgroundColor: colors.sky,
+    boxShadow: '0 18px 36px -24px rgba(43, 45, 110, 0.5)',
+  },
   dayPill: {
     position: 'absolute',
     top: spacing.md,

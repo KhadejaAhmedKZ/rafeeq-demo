@@ -2,10 +2,11 @@
  * Child home, from the template's "Child home" screen.
  */
 import { useRouter } from 'expo-router';
-import { ArrowRight, BookOpen, ChevronRight, LogOut, ShieldCheck, Sprout } from 'lucide-react-native';
-import { StyleSheet, View } from 'react-native';
+import { ArrowRight, ChevronRight, LogOut, ShieldCheck, Sprout } from 'lucide-react-native';
+import { Image, StyleSheet, View } from 'react-native';
 
 import { StarBuddy } from '@/components/child';
+import { storyCover } from '@/components/child/story-cover';
 import { AppText, Button, Card, IconButton, LangToggle, Screen } from '@/components/ui';
 import { storyText, useStories } from '@/features/story-companion/stories-context';
 import { useLanguage } from '@/lib/language';
@@ -24,7 +25,7 @@ export function HomeScreen() {
   const router = useRouter();
   const { childName } = useDemoNames();
   const { latest } = useStories();
-  const lastStory = latest ? { id: latest.id, title: storyText(latest, language, childName).title } : null;
+  const lastStory = latest ? { id: latest.id, topic: latest.topic, title: storyText(latest, language, childName).title } : null;
   const row = isRtl ? 'row-reverse' : 'row';
 
   return (
@@ -118,9 +119,7 @@ export function HomeScreen() {
           onPress={() => router.push(`/child/stories/${lastStory.id}`)}
           accessibilityLabel={`${t('home.lastStory')}: ${lastStory.title}`}>
           <View style={[styles.storyRow, { flexDirection: row }]}>
-            <View style={styles.storyIcon}>
-              <BookOpen size={22} color={colors.primaryDark} strokeWidth={2.4} />
-            </View>
+            <Image source={storyCover(lastStory.topic)} style={styles.storyThumb} resizeMode="cover" accessibilityIgnoresInvertColors />
             <View style={{ flex: 1 }}>
               <AppText variant="label" color={colors.textMuted}>
                 {t('home.lastStory')}
@@ -175,12 +174,5 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs,
   },
   storyRow: { alignItems: 'center', gap: spacing.md },
-  storyIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: radii.md,
-    backgroundColor: colors.lavender,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  storyThumb: { width: 76, height: 57, borderRadius: radii.sm, backgroundColor: colors.lavender },
 });

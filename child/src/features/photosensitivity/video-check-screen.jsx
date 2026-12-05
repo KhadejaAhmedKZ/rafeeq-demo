@@ -13,6 +13,8 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { StarBuddy } from '@/components/child';
+import { DriftImage } from '@/components/child/drift-image';
+
 import { AppText, Button, Card, Screen } from '@/components/ui';
 import { useLanguage } from '@/lib/language';
 import { useDemoNames } from '@/lib/use-child-name';
@@ -20,6 +22,8 @@ import { colors, radii, spacing, TOUCH_MIN } from '@/theme';
 
 import { mockVideoCheck } from './mock';
 import { useVideoScan } from './use-video-scan';
+
+const GUARDIAN = require('../../../assets/images/video-guardian.webp');
 
 /** "https://www.youtube.com/watch?v=…" -> "youtube.com/watch?v=…" */
 function shortUrl(url) {
@@ -78,9 +82,11 @@ export function VideoCheckScreen() {
 
       {state.phase === 'idle' && (
         <>
-          <Card tone="sky" radius={radii.xl} padding={spacing.xl} style={styles.hero}>
-            <StarBuddy size={88} />
-            <AppText variant="bodyStrong" color={colors.primaryDark} align="center">
+          <Card tone="sky" radius={radii.xl} padding={0} style={styles.guardian}>
+            <View style={styles.guardianArt}>
+              <DriftImage source={GUARDIAN} amount={0.03} />
+            </View>
+            <AppText variant="bodyStrong" color={colors.primaryDark} align="center" style={styles.guardianText}>
               {t('video.prompt')}
             </AppText>
           </Card>
@@ -259,6 +265,9 @@ function SafeVideoPlayer({ url }) {
 const styles = StyleSheet.create({
   header: { gap: 2 },
   hero: { alignItems: 'center', gap: spacing.md },
+  guardian: { overflow: 'hidden' },
+  guardianArt: { width: '100%', aspectRatio: 16 / 9, maxHeight: 280, overflow: 'hidden', backgroundColor: colors.lavender },
+  guardianText: { paddingHorizontal: spacing.xl, paddingVertical: spacing.lg },
   result: { gap: spacing.md },
   field: { gap: spacing.xs },
   fieldLabel: { fontSize: 15 },

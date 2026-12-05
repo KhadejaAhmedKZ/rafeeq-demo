@@ -1,71 +1,37 @@
-import { Stack } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { Animated, Easing, StyleSheet, View } from 'react-native';
+import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { StyleSheet, View } from 'react-native';
 
+import { HeroBackground, OnHeroProvider } from '@/components/child/hero-background';
 import { useLanguage } from '@/lib/language';
-import { useReducedMotion } from '@/lib/use-reduced-motion';
 import { useWide } from '@/lib/use-wide';
-import { colors, radii, spacing } from '@/theme';
+import { colors } from '@/theme';
 
-const HERO = require('../../../assets/images/welcome-hero.webp');
+// The navigator paints its own background; make it see-through so the picture shows.
+const CLEAR_THEME = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: 'transparent', card: 'transparent' } };
 
 export default function AuthLayout() {
   const wide = useWide();
   const { isRtl } = useLanguage();
-  const reduced = useReducedMotion();
-  // A very slow drift-and-zoom so the picture feels alive (16 s cycle, off for reduced motion).
-  const [drift] = useState(() => new Animated.Value(0));
-  useEffect(() => {
-    if (!wide || reduced) return undefined;
-    const ease = Easing.inOut(Easing.sin);
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(drift, { toValue: 1, duration: 8000, easing: ease, useNativeDriver: true }),
-        Animated.timing(drift, { toValue: 0, duration: 8000, easing: ease, useNativeDriver: true }),
-      ]),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [drift, wide, reduced]);
-  const stack = <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }} />;
-  if (!wide) return stack;
+  if (!wide) {
+    return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }} />;
+  }
 
-  // Laptop: illustration on one side, the sign-in screens in a phone-width column on the other.
+  // Laptop: the picture fills the screen and the sign-in screens sit straight on its open sky.
   return (
-    <View style={[styles.page, { flexDirection: isRtl ? 'row-reverse' : 'row' }]}>
-      <View style={styles.art}>
-        <Animated.Image
-          source={HERO}
-          style={[
-            styles.artImage,
-            {
-              transform: [
-                { scale: drift.interpolate({ inputRange: [0, 1], outputRange: [1.02, 1.07] }) },
-                { translateY: drift.interpolate({ inputRange: [0, 1], outputRange: [0, -10] }) },
-              ],
-            },
-          ]}
-          resizeMode="cover"
-          accessibilityIgnoresInvertColors
-        />
-      </View>
-      <View style={styles.side}>
-        <View style={styles.column}>{stack}</View>
+    <View style={[styles.page, { alignItems: isRtl ? 'flex-start' : 'flex-end' }]}>
+      <HeroBackground wide mirror={isRtl} />
+      <View style={styles.column}>
+        <ThemeProvider value={CLEAR_THEME}>
+          <OnHeroProvider value>
+            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' } }} />
+          </OnHeroProvider>
+        </ThemeProvider>
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: colors.background, padding: spacing.xl, gap: spacing.xl },
-  art: {
-    flex: 1.1,
-    borderRadius: radii.xl + 8,
-    overflow: 'hidden',
-    backgroundColor: colors.lavender,
-    boxShadow: '0 24px 60px -30px rgba(43, 45, 110, 0.45)',
-  },
-  artImage: { width: '100%', height: '100%' },
-  side: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  column: { flex: 1, width: '100%', maxWidth: 480 },
+  page: { flex: 1, overflow: 'hidden', backgroundColor: colors.lavender },
+  column: { flex: 1, width: '100%', maxWidth: 480, marginHorizontal: '7%' },
 });

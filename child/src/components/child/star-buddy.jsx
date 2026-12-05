@@ -12,6 +12,8 @@ import { Animated, Easing } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { useReducedMotion } from '@/lib/use-reduced-motion';
+
+import { useOnHero } from './hero-background';
 import { colors } from '@/theme';
 
 function starPoints(cx, cy, outer, inner) {
@@ -54,7 +56,10 @@ function useFloat(active) {
 
 export function StarBuddy({ size = 96, mood = 'happy', color = colors.star, accessibilityLabel = 'Rafeeq', float = true }) {
   const reduced = useReducedMotion();
-  const motion = useFloat(float && mood !== 'calm' && !reduced);
+  const onHero = useOnHero();
+  const motion = useFloat(float && mood !== 'calm' && !reduced && !onHero);
+  // Over the welcome picture the big star is already there: don't show a second one.
+  if (onHero) return null;
   return (
     <Animated.View style={motion}>
       <StarDrawing size={size} mood={mood} color={color} accessibilityLabel={accessibilityLabel} />

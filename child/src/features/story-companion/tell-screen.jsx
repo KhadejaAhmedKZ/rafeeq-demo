@@ -8,9 +8,11 @@ import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { StarBuddy } from '@/components/child';
+import { DriftImage } from '@/components/child/drift-image';
+import { STORY_COVERS } from '@/components/child/story-cover';
 import { AppText, Button, Card, Chip, Screen, ScreenHeader, TextField } from '@/components/ui';
 import { useLanguage } from '@/lib/language';
-import { colors, spacing } from '@/theme';
+import { colors, radii, spacing } from '@/theme';
 
 import { guessTopic, needsGrownUp, TOPICS } from './mock';
 import { useStories } from './stories-context';
@@ -75,8 +77,11 @@ export function TellScreen() {
     <Screen scroll>
       <ScreenHeader title={t('tell.title')} />
 
+      <View style={styles.banner}>
+        <DriftImage source={STORY_COVERS.general} />
+      </View>
+
       <View style={[styles.bubbleRow, { flexDirection: row }]}>
-        <StarBuddy size={72} />
         <Card style={[styles.bubble, isRtl ? styles.bubbleRtl : styles.bubbleLtr]}>
           <AppText variant="body" color={colors.text}>
             {t('tell.bubble')}
@@ -118,6 +123,15 @@ export function TellScreen() {
 
 const styles = StyleSheet.create({
   writing: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.lg },
+  banner: {
+    width: '100%',
+    aspectRatio: 16 / 9,
+    maxHeight: 280,
+    borderRadius: radii.xl,
+    overflow: 'hidden',
+    backgroundColor: colors.lavender,
+    boxShadow: '0 18px 36px -24px rgba(43, 45, 110, 0.5)',
+  },
   bubbleRow: { alignItems: 'flex-start', gap: spacing.md },
   bubble: { flex: 1 },
   bubbleLtr: { borderTopLeftRadius: 6 },

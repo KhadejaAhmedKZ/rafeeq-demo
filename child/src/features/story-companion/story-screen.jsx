@@ -7,7 +7,9 @@ import { Play } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { ComingSoon, StarBuddy } from '@/components/child';
+import { ComingSoon } from '@/components/child';
+import { DriftImage } from '@/components/child/drift-image';
+import { storyCover } from '@/components/child/story-cover';
 import { AppText, Button, Card, LangToggle, Screen, ScreenHeader, StatusPill } from '@/components/ui';
 import { useLanguage } from '@/lib/language';
 import { useBackToTabStart, useGoHome } from '@/lib/navigation';
@@ -34,17 +36,19 @@ export function StoryScreen() {
     <Screen scroll>
       <ScreenHeader title={t('story.title')} onBack={backToTell} right={<LangToggle />} />
 
-      <Card tone="primary" radius={radii.xl} style={[styles.titleCard, { flexDirection: row }]}>
-        <StarBuddy size={64} />
-        <View style={{ flex: 1 }}>
+      <View style={styles.cover}>
+        <View style={styles.coverArt}>
+          <DriftImage source={storyCover(story.topic)} />
+        </View>
+        <View style={styles.coverTitle}>
           <AppText variant="label" color={colors.lavender}>
             {t('story.madeFor')}
           </AppText>
-          <AppText variant="heading" color={colors.onPrimary}>
+          <AppText variant="title" color={colors.onPrimary}>
             {title}
           </AppText>
         </View>
-      </Card>
+      </View>
 
       <Card radius={radii.xl} padding={spacing.xl} style={styles.storyCard}>
         {paragraphs.map((p, i) => (
@@ -81,7 +85,15 @@ export function StoryScreen() {
 }
 
 const styles = StyleSheet.create({
-  titleCard: { alignItems: 'center', gap: spacing.md },
+  cover: {
+    borderRadius: radii.xl,
+    overflow: 'hidden',
+    backgroundColor: colors.primary,
+    boxShadow: '0 18px 36px -22px rgba(43, 45, 110, 0.55)',
+  },
+  // 4:3 on phones; capped on laptops so the story text stays in view.
+  coverArt: { width: '100%', aspectRatio: 4 / 3, maxHeight: 340, overflow: 'hidden', backgroundColor: colors.lavender },
+  coverTitle: { paddingVertical: spacing.lg, paddingHorizontal: spacing.xl, gap: 2 },
   storyCard: { gap: spacing.md },
   paragraph: { fontSize: 18, lineHeight: 28 },
   listen: { paddingVertical: spacing.md },
