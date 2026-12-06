@@ -4,8 +4,8 @@ import { Platform } from 'react-native';
 import { CaregiverPlaceholderScreen } from '@/features/caregiver-home/placeholder-screen';
 
 // Web demo: after the grown-up signs in (password + MFA), open the caregiver app (rafeeq-caregiver),
-// which is published next to this app at <base>/caregiver/. Elsewhere, the placeholder stays.
-const CAREGIVER_APP = `${process.env.EXPO_BASE_URL ?? ''}/caregiver/`;
+// which is published next to this app (<site>/app/ -> <site>/caregiver/). Elsewhere, the placeholder stays.
+const CAREGIVER_APP = `${(process.env.EXPO_BASE_URL ?? '').replace(/\/app$/, '')}/caregiver/`;
 
 export default function CaregiverHome() {
   useEffect(() => {

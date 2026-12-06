@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ECE5FB">
+<title>Rafeeq</title>
+<link rel="icon" href="doctor/favicon.png" type="image/png">
+<script>
+  // Phone screens open the app itself; laptops show it inside a phone.
+  (function () {
+    var base = "/" + location.pathname.split("/")[1] + "/";
+    var m = /[?&]open=([^&]*)/.exec(location.search);
+    var open = m ? decodeURIComponent(m[1]) : "";
+    // Only our own phone apps may be opened here.
+    if (!(open.indexOf(base + "app/") === 0 || open.indexOf(base + "caregiver/") === 0)) open = base + "app/";
+    window.RAFEEQ_OPEN = open;
+    if (window.innerWidth < 700) location.replace(open + (open.indexOf("?") < 0 ? "?" : "&") + "frame=0");
+  })();
+</script>
+<style>
+  :root {
+    --bg-1: #f4ecdf;
+    --bg-2: #ece5fb;
+    --night: #2b2d6e;
+    --frame: #2a2733;
+    --frame-edge: #4a4556;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    overflow: hidden;
+    background:
+      radial-gradient(900px 600px at 15% 20%, rgba(201, 184, 240, 0.55), transparent 60%),
+      radial-gradient(800px 600px at 85% 85%, rgba(184, 224, 210, 0.55), transparent 60%),
+      linear-gradient(160deg, var(--bg-1), var(--bg-2));
+    display: grid;
+    place-items: center;
+    font-family: -apple-system, "SF Pro Text", system-ui, sans-serif;
+  }
+
+  /* ----- phone ----- */
+  .stage { transform-origin: center center; }
+  .phone {
+    position: relative;
+    width: 421px;              /* 393 screen + 2 x 14 frame */
+    height: 880px;             /* 852 screen + 2 x 14 frame */
+    border-radius: 66px;
+    padding: 14px;
+    background: linear-gradient(145deg, #3a3644, var(--frame) 40%, #1f1c27);
+    box-shadow:
+      0 0 0 2px var(--frame-edge) inset,
+      0 0 0 1px #15131b,
+      0 50px 90px -30px rgba(43, 45, 110, 0.55),
+      0 30px 60px -40px rgba(0, 0, 0, 0.5);
+  }
+  .btn { position: absolute; width: 4px; border-radius: 2px; background: linear-gradient(90deg, #1b1922, #3d3947); }
+  .btn.action { left: -4px; top: 150px; height: 32px; }
+  .btn.vol-up { left: -4px; top: 210px; height: 62px; }
+  .btn.vol-down { left: -4px; top: 286px; height: 62px; }
+  .btn.power { right: -4px; top: 240px; height: 96px; }
+
+  .screen {
+    position: relative;
+    width: 393px;
+    height: 852px;
+    border-radius: 52px;
+    overflow: hidden;
+    background: #f4ecdf;
+    isolation: isolate;
+  }
+  .status {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 54px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 30px 0 46px;
+    color: #1b1a22;
+    font-weight: 600;
+    font-size: 16px;
+    letter-spacing: -0.2px;
+    background: var(--status-bg, #f4ecdf);
+    transition: background-color 250ms ease;
+    pointer-events: none;
+  }
+  .status .icons { display: flex; gap: 6px; align-items: center; }
+  .island {
+    position: absolute;
+    top: 11px;
+    left: 50%;
+    width: 124px;
+    height: 36px;
+    margin-left: -62px;
+    border-radius: 20px;
+    background: #000;
+    z-index: 3;
+  }
+  iframe {
+    position: absolute;
+    top: 54px;
+    left: 0;
+    width: 393px;
+    height: 764px;             /* 852 - 54 status bar - 34 home-indicator area */
+    border: 0;
+    display: block;
+    background: transparent;
+  }
+  .bottom {
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 34px;
+    background: var(--bottom-bg, #ffffff);
+    transition: background-color 250ms ease;
+    z-index: 2;
+  }
+  .home {
+    position: absolute;
+    bottom: 9px;
+    left: 50%;
+    width: 134px;
+    height: 5px;
+    margin-left: -67px;
+    border-radius: 3px;
+    background: rgba(20, 18, 28, 0.85);
+    z-index: 3;
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: reduce) { .status { transition: none; } }
+</style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <div class="phone" role="presentation">
+      <span class="btn action"></span><span class="btn vol-up"></span><span class="btn vol-down"></span><span class="btn power"></span>
+      <div class="screen">
+        <div class="status" id="status" aria-hidden="true">
+          <span id="clock">9:41</span>
+          <span class="icons">
+            <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+            <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 2.2c2.3 0 4.4.9 6 2.4l1.2-1.3A10.3 10.3 0 0 0 8 .4C5.2.4 2.7 1.5.8 3.3L2 4.6a8.6 8.6 0 0 1 6-2.4Zm0 3.6c1.3 0 2.5.5 3.4 1.3l1.2-1.3A6.8 6.8 0 0 0 8 4c-1.8 0-3.4.7-4.6 1.8l1.2 1.3c.9-.8 2.1-1.3 3.4-1.3Zm0 3.6c-.4 0-.8.2-1.1.4L8 11.1l1.1-1.3c-.3-.2-.7-.4-1.1-.4Z"/></svg>
+            <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="18" height="9" rx="2" fill="currentColor"/><path d="M25 4.5v4c.8-.3 1.4-1.1 1.4-2s-.6-1.7-1.4-2Z" fill="currentColor" opacity=".45"/></svg>
+          </span>
+        </div>
+        <div class="island"></div>
+        <iframe id="app" title="Rafeeq" allow="clipboard-read; clipboard-write; autoplay; fullscreen"></iframe>
+        <div class="bottom" id="bottom"></div>
+        <div class="home"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  (function () {
+    var frame = document.getElementById("app");
+    var stage = document.getElementById("stage");
+    var status = document.getElementById("status");
+    var bottom = document.getElementById("bottom");
+    frame.src = window.RAFEEQ_OPEN;
+
+    // Fit the phone to the window.
+    function fit() {
+      var s = Math.min(1, (window.innerHeight - 40) / 880, (window.innerWidth - 40) / 421);
+      stage.style.transform = "scale(" + Math.max(0.45, s) + ")";
+    }
+    addEventListener("resize", fit);
+    fit();
+
+    // Real clock in the status bar.
+    function tick() {
+      var d = new Date();
+      document.getElementById("clock").textContent = d.getHours() % 12 || 12;
+      document.getElementById("clock").textContent += ":" + String(d.getMinutes()).padStart(2, "0");
+    }
+    tick();
+    setInterval(tick, 15000);
+
+    // Tint the status bar and the bottom strip with the colour at the top / bottom of the
+    // app's screen. Over the welcome picture: its sky at the top, its hills at the bottom.
+    function colourAt(y, pictureColour) {
+        var doc = frame.contentDocument;
+        var el = doc && doc.elementFromPoint(196, y);
+        var colour = null;
+        while (el && el !== doc.documentElement) {
+          var cs = doc.defaultView.getComputedStyle(el);
+          if (cs.backgroundImage && cs.backgroundImage !== "none" && !colour) { colour = pictureColour; break; }
+          if (el.tagName === "IMG") { colour = pictureColour; break; }
+          var bg = cs.backgroundColor;
+          if (bg && bg !== "transparent" && !/rgba\(.*,\s*0\)$/.test(bg)) { colour = bg; break; }
+          el = el.parentElement;
+        }
+        return colour;
+    }
+    function tint() {
+      try {
+        var colour = colourAt(2, "#e4dcfa");
+        status.style.setProperty("--status-bg", colour || "#f4ecdf");
+        bottom.style.setProperty("--bottom-bg", colourAt(762, "#d8eee4") || colour || "#ffffff");
+        var rgb = /(\d+),\s*(\d+),\s*(\d+)/.exec(colour || "");
+        var dark = rgb && (0.299 * rgb[1] + 0.587 * rgb[2] + 0.114 * rgb[3]) < 120;
+        status.style.color = dark ? "#fff" : "#1b1a22";
+      } catch (e) { /* not ready yet */ }
+    }
+    setInterval(tint, 700);
+    frame.addEventListener("load", tint);
+
+    // Keep the address in step with the screen inside the phone, so refresh returns to it.
+    addEventListener("message", function (e) {
+      if (e.origin !== location.origin || !e.data || typeof e.data.rafeeqPath !== "string") return;
+      var url = location.pathname + "?open=" + encodeURIComponent(e.data.rafeeqPath);
+      if (url !== location.pathname + location.search) history.replaceState(null, "", url);
+      setTimeout(tint, 60);
+    });
+  })();
+</script>
+</body>
+</html>

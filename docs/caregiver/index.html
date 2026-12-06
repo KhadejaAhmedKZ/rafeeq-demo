@@ -1,6 +1,18 @@
 <!doctype html>
 <html lang="en">
-  <head><script>(function(){try{var p=sessionStorage.getItem("rafeeq.redirect");if(p){sessionStorage.removeItem("rafeeq.redirect");history.replaceState(null,"",p);}}catch(e){}})();</script>
+  <head><script>(function(){
+try{var p=sessionStorage.getItem("rafeeq.redirect");if(p){sessionStorage.removeItem("rafeeq.redirect");history.replaceState(null,"",p);}}catch(e){}
+var base="/"+location.pathname.split("/")[1]+"/";
+var inFrame=false;try{inFrame=window.top!==window.self;}catch(e){inFrame=true;}
+if(!inFrame){
+  var skip=/[?&]frame=0\b/.test(location.search);
+  if(!skip&&window.innerWidth>=700){location.replace(base+"?open="+encodeURIComponent(location.pathname+location.search+location.hash));}
+  return;
+}
+function tell(){try{parent.postMessage({rafeeqPath:location.pathname+location.search+location.hash},location.origin);}catch(e){}}
+["pushState","replaceState"].forEach(function(k){var o=history[k];history[k]=function(){var r=o.apply(this,arguments);tell();return r;};});
+addEventListener("popstate",tell);addEventListener("load",tell);
+})();</script>
     <meta charset="utf-8" />
     <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />

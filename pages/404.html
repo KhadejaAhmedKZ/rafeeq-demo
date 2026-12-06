@@ -5,11 +5,16 @@
 <title>Rafeeq</title>
 <script>
   // GitHub Pages only has real files, so a refreshed or shared deep link lands here. Remember the address,
-  // open the right app (caregiver/, doctor/, or the main app at the root), and the app puts the address back.
+  // open the right app (app/, caregiver/ or doctor/), and the app puts the address back.
   (function () {
     var parts = location.pathname.split("/");
     var base = "/" + parts[1] + "/";               // "/rafeeq-demo/"
-    var app = ["caregiver", "doctor"].indexOf(parts[2]) !== -1 ? parts[2] + "/" : "";
+    // The phone apps (app/, caregiver/) and the doctor dashboard; anything else goes to the main page.
+    var app = ["app", "caregiver", "doctor"].indexOf(parts[2]) !== -1 ? parts[2] + "/" : "";
+    if (!app) {
+      location.replace(base);
+      return;
+    }
     try { sessionStorage.setItem("rafeeq.redirect", location.pathname + location.search + location.hash); } catch (e) {}
     location.replace(base + app);
   })();

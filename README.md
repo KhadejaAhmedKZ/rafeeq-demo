@@ -3,11 +3,12 @@
 Paediatric epilepsy support: caregiver app, clinician dashboard and child app. This repository is a web build
 of the team's prototypes, with fictional sample data and no backend.
 
-**Live:** https://khadejaahmedkz.github.io/rafeeq-demo/
+**Live:** https://khadejaahmedkz.github.io/rafeeq-demo/ (on a laptop the app opens inside a phone; add `?frame=0` to an app address to skip the frame)
 
 | Part | Path | Source |
 | --- | --- | --- |
-| Welcome, sign-in and child app | `/` | `child/` (Expo, by Sosina Terefe) |
+| Phone frame (laptops) | `/` | `pages/index.html`: shows the phone apps inside a phone |
+| Welcome, sign-in and child app | `/app/` | `child/` (Expo, by Sosina Terefe) |
 | Caregiver app: training and dashboard | `/caregiver/` | `caregiver/` (Expo, by Semhal Desta) |
 | Clinician and admin dashboard | `/doctor/` | `doctor/` (React + Vite, by Sosina Terefe) |
 | Ask Rafeeq server (RAG) | separate host | `caregiver/rag/` (Python, by Semhal Desta) |

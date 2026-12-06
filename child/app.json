@@ -38,7 +38,7 @@
     ],
     "experiments": {
       "reactCompiler": true,
-      "baseUrl": "/rafeeq-demo"
+      "baseUrl": "/rafeeq-demo/app"
     }
   }
 }
